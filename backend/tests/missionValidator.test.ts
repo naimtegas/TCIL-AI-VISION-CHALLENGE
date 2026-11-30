@@ -116,4 +116,40 @@ describe('MissionValidator Service', () => {
     expect(result.isSuccess).toBe(true);
     expect(result.scoreAwarded).toBe(100);
   });
+
+  it('does not pass writing mission on negations, empty labels, or partial substrings like "open"', () => {
+    const emptyScene: VisionAnalysisResult = {
+      detected_objects: [
+        {
+          label: 'empty desk',
+          description: 'No pen or pencil is visible in the frame',
+          visible_features: ['flat wooden surface'],
+        },
+      ],
+      image_observations: 'No pen or writing tool shown.',
+      ambiguities_or_limitations: [],
+    };
+
+    const emptyResult = MissionValidator.validate('exp-01-writing', emptyScene, false, false);
+    expect(emptyResult.isSuccess).toBe(false);
+    expect(emptyResult.isInconclusive).toBe(true);
+    expect(emptyResult.scoreAwarded).toBe(0);
+
+    const openHandScene: VisionAnalysisResult = {
+      detected_objects: [
+        {
+          label: 'open hand',
+          description: 'An empty open palm facing the camera, no pen visible',
+          visible_features: ['fingers', 'palm'],
+        },
+      ],
+      image_observations: 'Student showing an open hand with no pen.',
+      ambiguities_or_limitations: [],
+    };
+
+    const handResult = MissionValidator.validate('exp-01-writing', openHandScene, false, false);
+    expect(handResult.isSuccess).toBe(false);
+    expect(handResult.isInconclusive).toBe(false);
+    expect(handResult.scoreAwarded).toBe(0);
+  });
 });

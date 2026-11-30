@@ -79,6 +79,37 @@ const CATEGORY_MAP: Record<string, string[]> = {
   ]
 };
 
+const EMPTY_OBJECT_LABELS = new Set([
+  '',
+  'none',
+  'nothing',
+  'no object',
+  'no objects',
+  'no clear object',
+  'no distinct object',
+  'empty',
+  'empty background',
+  'empty room',
+  'empty desk',
+  'empty table',
+  'background',
+  'blank',
+  'unknown',
+  'inconclusive',
+]);
+
+function isEmptyObjectLabel(label: string): boolean {
+  const normalized = label.trim().toLowerCase();
+  if (EMPTY_OBJECT_LABELS.has(normalized)) return true;
+  return /^(no\s+(object|item|clear|distinct)|nothing\s+visible|empty\s+)/i.test(normalized);
+}
+
+function containsWholeWord(text: string, keyword: string): boolean {
+  const escaped = keyword.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  if (!escaped) return false;
+  return new RegExp(`\\b${escaped}\\b`, 'i').test(text);
+}
+
 export class MissionValidator {
   /**
    * Validates vision analysis findings against the trusted mission rules.
@@ -107,19 +138,11 @@ export class MissionValidator {
     }
 
     const detectedObjects = vision.detected_objects || [];
+    const meaningfulObjects = detectedObjects.filter((obj) => !isEmptyObjectLabel(obj.label || ''));
     const observations = (vision.image_observations || '').toLowerCase();
-    const limitations = vision.ambiguities_or_limitations || [];
 
-    // Check for inconclusive conditions (e.g. empty, blurry, too dark)
-    const isInconclusiveObservation =
-      detectedObjects.length === 0 ||
-      observations.includes('blurry') ||
-      observations.includes('too dark') ||
-      observations.includes('cannot determine') ||
-      observations.includes('inconclusive') ||
-      observations.includes('no clear object');
-
-    if (isInconclusiveObservation && detectedObjects.length === 0) {
+    // Check for inconclusive conditions (e.g. empty, blurry, too dark, no distinct object)
+    if (meaningfulObjects.length === 0) {
       return {
         missionId,
         isSuccess: false,
@@ -137,13 +160,12 @@ export class MissionValidator {
       };
     }
 
-    // Inspect detected objects and visible features
+    // Inspect detected objects and visible features (skip free-form description to avoid negation false positives)
     const allLabels: string[] = [];
     const allFeatures: string[] = [];
 
-    for (const obj of detectedObjects) {
+    for (const obj of meaningfulObjects) {
       if (obj.label) allLabels.push(obj.label.toLowerCase());
-      if (obj.description) allLabels.push(obj.description.toLowerCase());
       if (obj.category) allLabels.push(obj.category.toLowerCase());
       if (obj.estimated_color) allLabels.push(obj.estimated_color.toLowerCase());
       if (obj.detected_shape) allLabels.push(obj.detected_shape.toLowerCase());
@@ -154,7 +176,7 @@ export class MissionValidator {
       }
     }
 
-    const primaryObject = detectedObjects[0];
+    const primaryObject = meaningfulObjects[0];
     const detectedSummary = primaryObject
       ? `${primaryObject.label}${primaryObject.description ? ` (${primaryObject.description})` : ''}`
       : 'Uncertain object';
@@ -164,14 +186,17 @@ export class MissionValidator {
     let matchedObject: string | undefined;
     let isMatch = false;
 
-    // 1. Direct category match against expectedCategories
+    // 1. Direct category match against expectedCategories using whole-word boundaries
     for (const expectedCat of mission.expectedCategories) {
-      const targetKeywords = CATEGORY_MAP[expectedCat] || [expectedCat.replace(/_/g, ' ')];
+      const targetKeywords = [
+        expectedCat,
+        expectedCat.replace(/_/g, ' '),
+        ...(CATEGORY_MAP[expectedCat] || []),
+      ];
 
       for (const keyword of targetKeywords) {
-        // Check labels
         for (const label of allLabels) {
-          if (label.includes(keyword) || keyword.includes(label)) {
+          if (containsWholeWord(label, keyword)) {
             isMatch = true;
             matchedCategory = expectedCat;
             matchedObject = label;
@@ -180,9 +205,8 @@ export class MissionValidator {
         }
         if (isMatch) break;
 
-        // Check features
         for (const feat of allFeatures) {
-          if (feat.includes(keyword)) {
+          if (containsWholeWord(feat, keyword)) {
             isMatch = true;
             matchedCategory = expectedCat;
             matchedObject = feat;
@@ -190,14 +214,6 @@ export class MissionValidator {
           }
         }
         if (isMatch) break;
-
-        // Check observations text
-        if (observations.includes(keyword)) {
-          isMatch = true;
-          matchedCategory = expectedCat;
-          matchedObject = keyword;
-          break;
-        }
       }
       if (isMatch) break;
     }

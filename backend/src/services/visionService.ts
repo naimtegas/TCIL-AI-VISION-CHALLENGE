@@ -66,12 +66,7 @@ export class VisionService {
   /**
    * Google Gemini vision analysis
    */
-  private async analyzeWithGemini(imageBase64: string, missionId: string): Promise<VisionAnalysisResult> {
-    const mission = getMissionById(missionId);
-    const missionContext = mission
-      ? `The student is completing this STEM mission: "${mission.title}: ${mission.prompt}". Expected category: ${mission.expectedCategories.join(', ')}.`
-      : 'Analyze the visible objects in the image.';
-
+  private async analyzeWithGemini(imageBase64: string, _missionId: string): Promise<VisionAnalysisResult> {
     // Clean base64 and mime type
     let mimeType = 'image/jpeg';
     let rawBase64 = imageBase64;
@@ -85,10 +80,10 @@ export class VisionService {
     const systemPrompt = `You are an educational AI Computer Vision Analyzer for a school STEM exhibition (TEGAS AI Vision Challenge).
 Students present everyday physical objects to the camera.
 Your task:
-1. Examine the image and identify the prominent physical object(s) shown.
+1. Examine the image and identify only prominent physical object(s) actively presented in the foreground.
 2. Describe visible features (shape, edges, color, materials, parts) objectively.
 3. Note any ambiguities (lighting, angle, glare, blur, transparency).
-4. Mission Context: ${missionContext}
+4. Do NOT guess, hallucinate, or mention objects that are not clearly visible. If no distinct object is presented (e.g., empty room, blank wall, empty desk, or too blurry/dark), return "detected_objects": [].
 
 Respond ONLY with valid JSON matching this schema:
 {
@@ -139,12 +134,7 @@ Respond ONLY with valid JSON matching this schema:
   /**
    * OpenAI vision analysis fallback support
    */
-  private async analyzeWithOpenAI(imageBase64: string, missionId: string): Promise<VisionAnalysisResult> {
-    const mission = getMissionById(missionId);
-    const missionContext = mission
-      ? `The student is on mission: "${mission.title}: ${mission.prompt}".`
-      : 'Identify visible objects.';
-
+  private async analyzeWithOpenAI(imageBase64: string, _missionId: string): Promise<VisionAnalysisResult> {
     let dataUri = imageBase64;
     if (!dataUri.startsWith('data:image/')) {
       dataUri = `data:image/jpeg;base64,${imageBase64}`;
@@ -152,7 +142,10 @@ Respond ONLY with valid JSON matching this schema:
 
     const systemPrompt = `You are an educational AI Computer Vision Analyzer for a school STEM exhibition (TEGAS AI Vision Challenge).
 Students present everyday physical objects to the camera.
-${missionContext}
+Rules:
+- Only report physical objects that are clearly visible and actively presented in the foreground.
+- Do NOT guess, hallucinate, or mention objects that are not clearly visible.
+- If no distinct object is presented (e.g., empty room, blank wall, empty desk, only a person's face/background, or too blurry/dark), return "detected_objects": [].
 Return ONLY a valid JSON object matching:
 {
   "detected_objects": [
