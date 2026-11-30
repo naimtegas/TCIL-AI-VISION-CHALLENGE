@@ -2,7 +2,6 @@ import React from 'react';
 import { ScannerVisual } from '../components/ScannerVisual';
 import { Play, HelpCircle, Trophy, CheckCircle2, Award, ArrowRight } from 'lucide-react';
 import type { Difficulty } from '../types';
-import tegasLogo from '../assets/tegas-logo.png';
 
 interface HomeScreenProps {
   onStartChallenge: () => void;
@@ -22,37 +21,9 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
   currentDifficulty,
 }) => {
   return (
-    <div className="w-full flex-1 flex flex-col items-center justify-center px-4 py-8 md:py-12 max-w-6xl mx-auto font-sans">
-      {/* Official TEGAS Institution Header Banner */}
-      <div className="w-full flex flex-col sm:flex-row items-center justify-between p-4 bg-white border-2 border-[#0A0A0A] shadow-[4px_4px_0px_#0A0A0A] mb-8 gap-4">
-        <div className="flex items-center gap-3">
-          <img
-            src={tegasLogo}
-            alt="TEGAS - Tabung Ekonomi Gagasan Anak Bumiputera Sarawak"
-            className="h-12 w-auto object-contain shrink-0"
-          />
-          <div className="border-l-2 border-[#0A0A0A] pl-3">
-            <div className="font-black text-sm uppercase text-[#0A0A0A] tracking-tight">
-              TABUNG EKONOMI GAGASAN ANAK BUMIPUTERA SARAWAK
-            </div>
-            <div className="text-xs text-slate-600 font-bold uppercase tracking-wider">
-              STEM EXHIBITION & EDUCATIONAL PROGRAMME
-            </div>
-          </div>
-        </div>
-
-        <div className="flex items-center gap-2 text-xs font-mono">
-          <span className="px-3 py-1 bg-[#E31B23] text-white font-bold uppercase">
-            SARAWAK STEM
-          </span>
-          <span className="px-3 py-1 bg-[#FFD100] text-[#0A0A0A] font-black border border-[#0A0A0A]">
-            KIOSK ONLINE
-          </span>
-        </div>
-      </div>
-
+    <div className="w-full flex-1 flex flex-col items-center justify-center px-4 py-6 md:py-8 max-w-6xl mx-auto font-sans">
       {/* Main Grid */}
-      <div className="w-full grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center mb-10">
+      <div className="w-full grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center mb-8">
         {/* Left Column: Educational Pitch */}
         <div className="lg:col-span-7 text-left">
           <div className="inline-block px-2.5 py-1 bg-[#FFD100] border-2 border-[#0A0A0A] text-[#0A0A0A] font-mono text-xs font-black uppercase tracking-wider mb-3">

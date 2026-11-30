@@ -119,14 +119,12 @@ export const App: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F4F6F9] text-[#0A0A0A] font-sans selection:bg-[#FFD100] selection:text-black">
+    <div className="min-h-dvh flex flex-col bg-[#F4F6F9] text-[#0A0A0A] font-sans selection:bg-[#FFD100] selection:text-black">
       {/* Navigation Header */}
       <Navbar
         score={sessionScore}
         completedMissionsCount={completedMissionIds.length}
         currentDifficulty={currentPage === 'game' || currentPage === 'results' ? selectedDifficulty : null}
-        isDemoMode={isDemoMode}
-        onToggleDemoMode={() => setIsDemoMode((prev) => !prev)}
         onOpenHowItWorks={() => setIsHowItWorksOpen(true)}
         onOpenLeaderboard={() => setIsLeaderboardOpen(true)}
         onGoHome={handleReturnHome}
@@ -167,7 +165,6 @@ export const App: React.FC = () => {
             onBackToDifficulty={() => setCurrentPage('difficulty')}
             onFinishGame={handleFinishGame}
             engine={engine}
-            onToggleEngine={(eng) => setEngine(eng)}
           />
         )}
 
@@ -187,7 +184,10 @@ export const App: React.FC = () => {
       </main>
 
       {/* Footer */}
-      <Footer />
+      <Footer
+        isDemoMode={isDemoMode}
+        onToggleDemoMode={() => setIsDemoMode((prev) => !prev)}
+      />
 
       {/* Modals */}
       <HowItWorksModal

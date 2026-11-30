@@ -48,23 +48,23 @@ export const AIResultCard: React.FC<AIResultCardProps> = ({
   const primaryDetected = vision.detected_objects?.[0];
 
   return (
-    <div className="w-full bg-white p-5 md:p-6 border-2 border-[#0A0A0A] shadow-[4px_4px_0px_#0A0A0A] relative mt-4 font-sans">
+    <div className="w-full bg-white p-5 border-2 border-[#0A0A0A] shadow-[4px_4px_0px_#0A0A0A] relative font-sans">
       {/* Demo Mode banner if simulated */}
       {validation.isDemoMode && (
         <div className="mb-4 px-3 py-1.5 bg-[#FFD100] border-2 border-[#0A0A0A] text-[#0A0A0A] text-xs font-mono font-bold flex items-center gap-2">
           <AlertTriangle className="w-4 h-4 text-[#0A0A0A] shrink-0" />
-          <span>[DEMO SIMULATION // TEST ENGINE ACTIVE]</span>
+          <span>DEMO SIMULATION ACTIVE</span>
         </div>
       )}
 
       {/* Main Status Header Banner */}
       <div
-        className={`p-4 mb-5 border-2 border-[#0A0A0A] flex flex-wrap items-center justify-between gap-4 ${
+        className={`p-4 mb-5 border-2 border-[#0A0A0A] shadow-[2px_2px_0px_#0A0A0A] flex flex-wrap items-center justify-between gap-4 ${
           isSuccess
-            ? 'bg-[#00A8B5] text-white shadow-[2px_2px_0px_#0A0A0A]'
+            ? 'bg-[#00A8B5] text-white'
             : isInconclusive
-            ? 'bg-[#FFD100] text-[#0A0A0A] shadow-[2px_2px_0px_#0A0A0A]'
-            : 'bg-[#FFF1F2] border-[#E31B23] text-[#E31B23]'
+            ? 'bg-[#FFD100] text-[#0A0A0A]'
+            : 'bg-[#FFF1F2] text-[#E31B23]'
         }`}
       >
         <div className="flex items-center gap-3">

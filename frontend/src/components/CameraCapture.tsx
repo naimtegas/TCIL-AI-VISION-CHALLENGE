@@ -22,8 +22,6 @@ import {
   Play,
   Pause,
   Package,
-  Cpu,
-  Cloud,
   RotateCcw,
   CheckCircle2,
 } from 'lucide-react';
@@ -39,7 +37,6 @@ interface CameraCaptureProps {
   currentMission: Mission;
   hintUsed: boolean;
   engine: InferenceEngine;
-  onToggleEngine: (engine: InferenceEngine) => void;
   onLocalResult: (result: {
     vision: VisionAnalysisResult;
     validation: MissionValidationResult;
@@ -62,7 +59,6 @@ export const CameraCapture: React.FC<CameraCaptureProps> = ({
   currentMission,
   hintUsed,
   engine,
-  onToggleEngine,
   onLocalResult,
 }) => {
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -625,35 +621,17 @@ export const CameraCapture: React.FC<CameraCaptureProps> = ({
           >
             FILE UPLOAD
           </button>
-
-          <button
-            type="button"
-            onClick={() => onToggleEngine(engine === 'local' ? 'cloud' : 'local')}
-            title="Toggle between Local Edge Model and Cloud API"
-            className={`px-3 md:px-4 py-2 font-mono text-xs uppercase tracking-wider font-black transition-none border-2 border-[#0A0A0A] cursor-pointer flex items-center gap-1.5 shadow-[2px_2px_0px_#0A0A0A] ${
-              engine === 'local'
-                ? 'bg-[#00A8B5] text-white hover:bg-[#00939e]'
-                : 'bg-[#E31B23] text-white hover:bg-[#c9151c]'
-            }`}
-          >
-            {engine === 'local' ? (
-              <Cpu className="w-3.5 h-3.5 text-white" />
-            ) : (
-              <Cloud className="w-3.5 h-3.5 text-white" />
-            )}
-            <span>{engine === 'local' ? 'ENGINE: LOCAL ⚡' : 'ENGINE: CLOUD ☁'}</span>
-          </button>
         </div>
 
-        {/* Diagnostic indicator */}
+        {/* Status indicator */}
         <div className="font-mono text-xs font-bold text-slate-600 flex items-center gap-2">
           <span className="w-2 h-2 bg-[#00A8B5]" />
-          <span>STATUS: {isFrozen ? 'FRAME FROZEN' : isCameraActive ? 'LIVE PREVIEW' : 'STANDBY'}</span>
+          <span>{isFrozen ? 'CAPTURED' : isCameraActive ? 'LIVE PREVIEW' : 'STANDBY'}</span>
         </div>
       </div>
 
       {/* Main Viewport Container */}
-      <div className="relative w-full aspect-[16/10] bg-[#0A0A0A] border-4 border-[#0A0A0A] shadow-[4px_4px_0px_#0A0A0A] flex flex-col justify-between overflow-hidden">
+      <div className="relative w-full aspect-[16/10] bg-[#0A0A0A] border-4 border-[#0A0A0A] shadow-[4px_4px_0px_#0A0A0A] flex flex-col justify-between overflow-clip">
         {/* TEGAS Tri-Color Corner Brackets */}
         <div className="absolute top-2 left-2 w-4 h-4 border-t-2 border-l-2 border-[#E31B23] z-30 pointer-events-none" />
         <div className="absolute top-2 right-2 w-4 h-4 border-t-2 border-r-2 border-[#FFD100] z-30 pointer-events-none" />
@@ -699,18 +677,18 @@ export const CameraCapture: React.FC<CameraCaptureProps> = ({
               <div className="flex items-center gap-3">
                 <span className="flex items-center gap-1.5 text-[#E31B23] font-bold">
                   <span className={`w-2.5 h-2.5 ${isFrozen ? 'bg-[#FFD100]' : 'bg-[#E31B23]'}`} />
-                  {isFrozen ? '[CAMERA: FROZEN FRAME]' : '[CAMERA: LIVE STREAM]'}
+                  {isFrozen ? 'CAPTURED FRAME' : 'LIVE CAMERA'}
                 </span>
                 <span className="text-slate-600 font-bold hidden sm:inline">
-                  {isFrozen ? `CAPTURED AT ${lastScanTimestamp}` : '1280x720 30FPS'}
+                  {isFrozen ? `AT ${lastScanTimestamp}` : 'READY'}
                 </span>
               </div>
-              <div className="flex items-center gap-3">
-                <span className="hidden sm:inline font-bold">TARGET: "{targetPrompt}"</span>
-                <span className={engine === 'local' ? 'text-[#00A8B5] font-black' : 'text-[#E31B23] font-black'}>
+              <div className="flex items-center gap-3 min-w-0">
+                <span className="hidden sm:inline font-bold truncate max-w-[220px]">TARGET: {targetPrompt}</span>
+                <span className={engine === 'local' ? 'text-[#00A8B5] font-black shrink-0' : 'text-[#E31B23] font-black shrink-0'}>
                   {engine === 'local'
-                    ? `EDGE MODEL: ${localStatus.toUpperCase()}`
-                    : `API: ROOTSYS`}
+                    ? `LOCAL AI: ${localStatus.toUpperCase()}`
+                    : `CLOUD VISION`}
                 </span>
               </div>
             </div>
@@ -719,8 +697,8 @@ export const CameraCapture: React.FC<CameraCaptureProps> = ({
             <div className="absolute inset-12 md:inset-16 border-2 border-dashed border-white/60 pointer-events-none z-30 flex flex-col justify-between p-2">
               <div className="text-[10px] font-mono text-white font-bold tracking-wider bg-[#0A0A0A]/85 px-2 py-0.5 inline-block self-start border border-white/30">
                 {isFrozen
-                  ? 'TEGAS_STILL_FRAME // SCAN EVALUATED'
-                  : 'TEGAS_FOCUS_ZONE // ALIGN OBJECT IN VIEW & SCAN'}
+                  ? 'FRAME CAPTURED • REVIEW RESULT'
+                  : 'HOLD OBJECT IN FRAME & SCAN'}
               </div>
 
               {isAnalyzing && (

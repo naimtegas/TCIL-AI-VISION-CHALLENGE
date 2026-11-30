@@ -29,7 +29,7 @@ export const MissionCard: React.FC<MissionCardProps> = ({
   const pointsAvailable = hintUsed ? 70 : mission.points;
 
   return (
-    <div className="w-full bg-white p-5 border-2 border-[#0A0A0A] shadow-[4px_4px_0px_#0A0A0A] relative mb-4 font-sans">
+    <div className="w-full bg-white p-5 border-2 border-[#0A0A0A] shadow-[4px_4px_0px_#0A0A0A] relative font-sans">
       {/* Top Header */}
       <div className="flex flex-wrap items-center justify-between gap-3 border-b-2 border-[#0A0A0A] pb-3 mb-4">
         <div className="flex items-center gap-2 font-mono">

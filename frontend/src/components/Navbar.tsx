@@ -7,8 +7,6 @@ interface NavbarProps {
   score: number;
   completedMissionsCount: number;
   currentDifficulty: Difficulty | null;
-  isDemoMode: boolean;
-  onToggleDemoMode: () => void;
   onOpenHowItWorks: () => void;
   onOpenLeaderboard: () => void;
   onGoHome: () => void;
@@ -20,8 +18,6 @@ export const Navbar: React.FC<NavbarProps> = ({
   score,
   completedMissionsCount,
   currentDifficulty,
-  isDemoMode,
-  onToggleDemoMode,
   onOpenHowItWorks,
   onOpenLeaderboard,
   onGoHome,
@@ -78,14 +74,14 @@ export const Navbar: React.FC<NavbarProps> = ({
 
         {/* Right Tools */}
         <div className="flex items-center gap-1.5 md:gap-2 font-mono">
-          {/* Dual Engine Selector: Local In-Browser (Instant) vs Cloud API */}
+          {/* Dual Engine Selector: Fast Local AI vs Smart Cloud AI */}
           <button
             type="button"
             onClick={() => onToggleEngine(engine === 'local' ? 'cloud' : 'local')}
             title={
               engine === 'local'
-                ? 'Local Edge Model active (Instant ~20ms). Click to switch to Cloud VLM.'
-                : 'Cloud API active (Deep reasoning). Click to switch to Local In-Browser.'
+                ? 'Fast Local AI active (runs in your browser). Click to switch to Smart Cloud AI.'
+                : 'Smart Cloud AI active (best accuracy). Click to switch to Fast Local AI.'
             }
             className={`px-2.5 py-1.5 text-xs font-black border-2 border-[#0A0A0A] shadow-[2px_2px_0px_#0A0A0A] flex items-center gap-1.5 cursor-pointer transition-none ${
               engine === 'local'
@@ -96,29 +92,14 @@ export const Navbar: React.FC<NavbarProps> = ({
             {engine === 'local' ? (
               <>
                 <Cpu className="w-3.5 h-3.5 text-white" />
-                <span>[ENGINE: LOCAL ⚡]</span>
+                <span>FAST LOCAL AI</span>
               </>
             ) : (
               <>
                 <Cloud className="w-3.5 h-3.5 text-white" />
-                <span>[ENGINE: CLOUD ☁]</span>
+                <span>CLOUD VISION AI</span>
               </>
             )}
-          </button>
-
-          {/* Mode Toggle Button */}
-          <button
-            type="button"
-            onClick={onToggleDemoMode}
-            title={isDemoMode ? 'Switch to Live AI' : 'Switch to Demo Simulation'}
-            className={`px-2 py-1.5 text-xs font-bold border-2 border-[#0A0A0A] flex items-center gap-1 cursor-pointer transition-none ${
-              isDemoMode
-                ? 'bg-[#FFD100] text-[#0A0A0A]'
-                : 'bg-white text-slate-700 hover:bg-slate-100'
-            }`}
-          >
-            <span className={`w-1.5 h-1.5 ${isDemoMode ? 'bg-[#0A0A0A]' : 'bg-[#E31B23]'}`} />
-            <span className="hidden sm:inline">{isDemoMode ? 'DEMO' : 'LIVE'}</span>
           </button>
 
           {/* Guide Button */}

@@ -4,7 +4,7 @@ import { MissionCard } from '../components/MissionCard';
 import { CameraCapture } from '../components/CameraCapture';
 import { AIResultCard } from '../components/AIResultCard';
 import { submitImageForAnalysis } from '../services/api';
-import { ArrowLeft, AlertTriangle, Cpu, Cloud } from 'lucide-react';
+import { ArrowLeft, AlertTriangle } from 'lucide-react';
 
 interface ChallengeGameScreenProps {
   missions: Mission[];
@@ -18,7 +18,6 @@ interface ChallengeGameScreenProps {
   onBackToDifficulty: () => void;
   onFinishGame: () => void;
   engine: InferenceEngine;
-  onToggleEngine: (engine: InferenceEngine) => void;
 }
 
 export const ChallengeGameScreen: React.FC<ChallengeGameScreenProps> = ({
@@ -33,7 +32,6 @@ export const ChallengeGameScreen: React.FC<ChallengeGameScreenProps> = ({
   onBackToDifficulty,
   onFinishGame,
   engine,
-  onToggleEngine,
 }) => {
   const currentMission = missions[currentMissionIndex];
 
@@ -130,9 +128,9 @@ export const ChallengeGameScreen: React.FC<ChallengeGameScreenProps> = ({
   };
 
   return (
-    <div className="w-full flex-1 flex flex-col items-center px-4 py-6 max-w-4xl mx-auto font-sans">
-      {/* Top Telemetry Breadcrumb Bar */}
-      <div className="w-full flex items-center justify-between gap-4 mb-4 border-b-2 border-[#0A0A0A] pb-3 text-xs font-mono">
+    <div className="w-full flex-1 flex flex-col px-4 py-5 max-w-7xl mx-auto font-sans">
+      {/* Top Progress & Navigation Bar */}
+      <div className="w-full flex flex-wrap items-center justify-between gap-4 mb-5 border-b-2 border-[#0A0A0A] pb-3 text-xs font-mono">
         <button
           type="button"
           onClick={onBackToDifficulty}
@@ -144,118 +142,85 @@ export const ChallengeGameScreen: React.FC<ChallengeGameScreenProps> = ({
         </button>
 
         {/* Technical Mission Progress Blocks */}
-        <div className="flex items-center gap-1.5">
-          {missions.map((m, idx) => (
-            <div
-              key={m.id}
-              className={`h-3 border border-[#0A0A0A] transition-none ${
-                idx === currentMissionIndex
-                  ? 'w-10 bg-[#E31B23]'
-                  : completedMissionIds.includes(m.id)
-                  ? 'w-5 bg-[#FFD100]'
-                  : 'w-5 bg-slate-200'
-              }`}
-              title={`Mission ${idx + 1}`}
-            />
-          ))}
+        <div className="flex items-center gap-2">
+          <span className="hidden sm:inline text-[11px] font-bold text-slate-600 uppercase">
+            MISSION {currentMissionIndex + 1}/{missions.length}
+          </span>
+          <div className="flex items-center gap-1.5">
+            {missions.map((m, idx) => (
+              <div
+                key={m.id}
+                className={`h-3 border border-[#0A0A0A] transition-none ${
+                  idx === currentMissionIndex
+                    ? 'w-10 bg-[#E31B23]'
+                    : completedMissionIds.includes(m.id)
+                    ? 'w-5 bg-[#FFD100]'
+                    : 'w-5 bg-slate-200'
+                }`}
+                title={`Mission ${idx + 1}`}
+              />
+            ))}
+          </div>
         </div>
       </div>
 
-      {/* Dual Engine Selector Bar */}
-      <div className="w-full mb-4 p-2.5 bg-white border-2 border-[#0A0A0A] shadow-[3px_3px_0px_#0A0A0A] flex flex-wrap items-center justify-between gap-2 text-xs font-mono">
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="text-[#0A0A0A] font-bold uppercase">[VISION ENGINE]:</span>
-          <div className="flex items-center gap-1.5">
-            <button
-              type="button"
-              onClick={() => onToggleEngine('local')}
-              className={`px-3 py-1.5 font-black uppercase transition-none border-2 border-[#0A0A0A] cursor-pointer flex items-center gap-1.5 ${
-                engine === 'local'
-                  ? 'bg-[#00A8B5] text-white shadow-[2px_2px_0px_#0A0A0A]'
-                  : 'bg-[#F8FAFC] text-slate-700 hover:bg-slate-100'
-              }`}
-            >
-              <Cpu className="w-3.5 h-3.5" />
-              <span>LOCAL IN-BROWSER (INSTANT ⚡)</span>
-            </button>
+      {/* Responsive 2-Column Workspace for Laptops & Exhibition Screens */}
+      <div className="w-full grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        {/* Left Column: Mission Objective, Errors, and AI Result */}
+        <div className="lg:col-span-5 min-w-0 space-y-4">
+          <MissionCard
+            mission={currentMission}
+            currentMissionIndex={currentMissionIndex}
+            totalMissions={missions.length}
+            hintUsed={hintUsedThisMission}
+            onUseHint={handleUseHint}
+          />
 
-            <button
-              type="button"
-              onClick={() => onToggleEngine('cloud')}
-              className={`px-3 py-1.5 font-black uppercase transition-none border-2 border-[#0A0A0A] cursor-pointer flex items-center gap-1.5 ${
-                engine === 'cloud'
-                  ? 'bg-[#E31B23] text-white shadow-[2px_2px_0px_#0A0A0A]'
-                  : 'bg-[#F8FAFC] text-slate-700 hover:bg-slate-100'
-              }`}
-            >
-              <Cloud className="w-3.5 h-3.5" />
-              <span>CLOUD API (VLM REASONING ☁)</span>
-            </button>
-          </div>
-        </div>
+          {/* Manual Request Error Box */}
+          {analysisError && (
+            <div className="w-full p-3.5 bg-[#FFF1F2] border-2 border-[#0A0A0A] shadow-[3px_3px_0px_#0A0A0A] text-[#0A0A0A] text-xs flex items-center justify-between gap-3">
+              <div className="flex items-center gap-2 min-w-0">
+                <AlertTriangle className="w-4 h-4 text-[#E31B23] shrink-0" />
+                <span className="font-medium break-words">{analysisError}</span>
+              </div>
+              <button
+                type="button"
+                onClick={handleRetry}
+                className="px-2.5 py-1 bg-[#E31B23] text-white border border-[#0A0A0A] font-mono font-bold uppercase hover:bg-[#c9151c] cursor-pointer shrink-0"
+              >
+                DISMISS
+              </button>
+            </div>
+          )}
 
-        <div className="text-[11px] font-bold">
-          {engine === 'local' ? (
-            <span className="text-[#00A8B5]">• ON-DEVICE GPU // INSTANT DETECTION</span>
-          ) : (
-            <span className="text-[#E31B23]">• MULTIMODAL LLM // ROOTSYS GATEWAY</span>
+          {/* Mission Result & STEM Lesson Card */}
+          {visionResult && validationResult && (
+            <AIResultCard
+              vision={visionResult}
+              validation={validationResult}
+              onNext={handleNext}
+              onRetry={handleRetry}
+              isLastMission={isLastMission}
+            />
           )}
         </div>
-      </div>
 
-      {/* Mission details panel */}
-      <MissionCard
-        mission={currentMission}
-        currentMissionIndex={currentMissionIndex}
-        totalMissions={missions.length}
-        hintUsed={hintUsedThisMission}
-        onUseHint={handleUseHint}
-      />
-
-      {/* Manual Request Error Box */}
-      {analysisError && (
-        <div className="w-full mb-4 p-3 bg-[#1e1015] border border-rose-500/70 text-rose-200 text-xs flex items-center justify-between gap-3">
-          <div className="flex items-center gap-2">
-            <AlertTriangle className="w-4 h-4 text-rose-400 shrink-0" />
-            <span>[ERROR]: {analysisError}</span>
-          </div>
-          <button
-            type="button"
-            onClick={handleRetry}
-            className="px-2.5 py-1 bg-rose-800 text-white font-bold uppercase hover:bg-rose-700 cursor-pointer"
-          >
-            DISMISS
-          </button>
+        {/* Right Column: Sticky Camera Viewport */}
+        <div className="lg:col-span-7 min-w-0 lg:sticky lg:top-20">
+          <CameraCapture
+            onImageReady={() => {}}
+            onSubmit={handleSubmitImage}
+            isAnalyzing={isAnalyzing}
+            lastVisionResult={visionResult}
+            lastValidationResult={validationResult}
+            targetPrompt={currentMission.prompt}
+            currentMission={currentMission}
+            hintUsed={hintUsedThisMission}
+            engine={engine}
+            onLocalResult={handleLocalResult}
+          />
         </div>
-      )}
-
-      {/* Interactive Camera Viewport with Live Auto-Scan HUD */}
-      <div className="w-full">
-        <CameraCapture
-          onImageReady={() => {}}
-          onSubmit={handleSubmitImage}
-          isAnalyzing={isAnalyzing}
-          lastVisionResult={visionResult}
-          lastValidationResult={validationResult}
-          targetPrompt={currentMission.prompt}
-          currentMission={currentMission}
-          hintUsed={hintUsedThisMission}
-          engine={engine}
-          onToggleEngine={onToggleEngine}
-          onLocalResult={handleLocalResult}
-        />
       </div>
-
-      {/* Mission Result & STEM Lesson Card */}
-      {visionResult && validationResult && (
-        <AIResultCard
-          vision={visionResult}
-          validation={validationResult}
-          onNext={handleNext}
-          onRetry={handleRetry}
-          isLastMission={isLastMission}
-        />
-      )}
     </div>
   );
 };
