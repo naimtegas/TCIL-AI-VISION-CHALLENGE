@@ -8,8 +8,8 @@
     "dev:frontend": "npm run dev --prefix frontend",
     "dev:backend": "npm run dev --prefix backend",
     "dev": "npx concurrently -k -n \"BACKEND,FRONTEND\" -c \"cyan,magenta\" \"npm run dev:backend\" \"npm run dev:frontend\"",
-    "build:frontend": "npm run build --prefix frontend",
-    "build:backend": "npm run build --prefix backend",
+    "build:frontend": "node -e \"if(!require('fs').existsSync('frontend/node_modules'))require('child_process').execSync('npm ci --prefix frontend --no-audit --no-fund',{stdio:'inherit'})\" && npm run build --prefix frontend",
+    "build:backend": "node -e \"if(!require('fs').existsSync('backend/node_modules'))require('child_process').execSync('npm ci --prefix backend --no-audit --no-fund',{stdio:'inherit'})\" && npm run build --prefix backend",
     "build": "npm run build:backend && npm run build:frontend",
     "test": "npm run test --prefix backend"
   },
