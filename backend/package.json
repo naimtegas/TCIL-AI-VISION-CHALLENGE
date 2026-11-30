@@ -1,0 +1,37 @@
+{
+  "name": "tegas-ai-vision-backend",
+  "version": "1.0.0",
+  "description": "Backend API for TEGAS AI Vision Challenge STEM Application",
+  "main": "dist/server.js",
+  "scripts": {
+    "dev": "tsx watch src/server.ts",
+    "build": "tsc",
+    "start": "node dist/server.js",
+    "test": "vitest run"
+  },
+  "keywords": [
+    "stem",
+    "ai-vision",
+    "tegas",
+    "computer-vision",
+    "education"
+  ],
+  "author": "TEGAS AI Vision Challenge",
+  "license": "ISC",
+  "dependencies": {
+    "@google/genai": "^2.28.0",
+    "@google/generative-ai": "^0.24.0",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "zod": "^3.24.2"
+  },
+  "devDependencies": {
+    "@types/cors": "^2.8.17",
+    "@types/express": "^4.17.21",
+    "@types/node": "^22.13.8",
+    "tsx": "^4.19.3",
+    "typescript": "^5.7.3",
+    "vitest": "^3.0.7"
+  }
+}
