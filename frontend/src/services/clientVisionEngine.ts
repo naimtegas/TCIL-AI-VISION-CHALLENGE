@@ -6,7 +6,7 @@ import type {
 } from '../types';
 import { MISSIONS } from '../data/missionsData';
 
-const VISION_BASE_URL = 'https://rootsys.cloud/v1';
+const VISION_BASE_URL = import.meta.env.VITE_VISION_BASE_URL || '/v1';
 const VISION_MODEL = 'deepseek-v4-flash';
 const VISION_API_KEY = 'fiq-530a72ed3e1458f4fabd9411e9c70cf4';
 
