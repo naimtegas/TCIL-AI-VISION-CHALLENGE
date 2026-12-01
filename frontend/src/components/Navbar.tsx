@@ -1,12 +1,12 @@
 import React from 'react';
 import { Trophy, HelpCircle, CheckCircle2, Award, Cpu, Cloud } from 'lucide-react';
-import type { Difficulty, InferenceEngine } from '../types';
+import type { InferenceEngine, LeaderboardTier } from '../types';
 import tegasLogo from '../assets/tegas-logo.png';
 
 interface NavbarProps {
   score: number;
   completedMissionsCount: number;
-  currentDifficulty: Difficulty | null;
+  currentDifficulty: LeaderboardTier | null;
   onOpenHowItWorks: () => void;
   onOpenLeaderboard: () => void;
   onGoHome: () => void;

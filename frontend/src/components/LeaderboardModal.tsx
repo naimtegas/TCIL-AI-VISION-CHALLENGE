@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { getLeaderboardEntries, clearLeaderboard } from '../services/leaderboardStorage';
 import type { LeaderboardEntry } from '../types';
 import { Trophy, Trash2, X } from 'lucide-react';
@@ -12,6 +12,13 @@ interface LeaderboardModalProps {
 export const LeaderboardModal: React.FC<LeaderboardModalProps> = ({ isOpen, onClose }) => {
   const [entries, setEntries] = useState<LeaderboardEntry[]>(getLeaderboardEntries());
   const [confirmClear, setConfirmClear] = useState(false);
+
+  useEffect(() => {
+    if (isOpen) {
+      setEntries(getLeaderboardEntries());
+      setConfirmClear(false);
+    }
+  }, [isOpen]);
 
   if (!isOpen) return null;
 

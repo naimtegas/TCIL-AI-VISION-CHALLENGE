@@ -9,9 +9,10 @@ import { LeaderboardModal } from './components/LeaderboardModal';
 import { HomeScreen } from './pages/HomeScreen';
 import { DifficultySelectionScreen } from './pages/DifficultySelectionScreen';
 import { ChallengeGameScreen } from './pages/ChallengeGameScreen';
+import { RoleplayGameScreen } from './pages/RoleplayGameScreen';
 import { ResultsScreen } from './pages/ResultsScreen';
 
-type Page = 'home' | 'difficulty' | 'game' | 'results';
+type Page = 'home' | 'difficulty' | 'game' | 'roleplay' | 'results';
 
 export const App: React.FC = () => {
   const [currentPage, setCurrentPage] = useState<Page>('home');
@@ -113,6 +114,16 @@ export const App: React.FC = () => {
     handleSelectDifficulty(selectedDifficulty);
   };
 
+  // Track live roleplay progress for Navbar telemetry
+  const [roleplayScore, setRoleplayScore] = useState<number>(0);
+  const [roleplayRoundsCompleted, setRoleplayRoundsCompleted] = useState<number>(0);
+
+  const handleStartRoleplay = () => {
+    setRoleplayScore(0);
+    setRoleplayRoundsCompleted(0);
+    setCurrentPage('roleplay');
+  };
+
   // Return to Home
   const handleReturnHome = () => {
     setCurrentPage('home');
@@ -122,9 +133,17 @@ export const App: React.FC = () => {
     <div className="min-h-dvh flex flex-col bg-[#F4F6F9] text-[#0A0A0A] font-sans selection:bg-[#FFD100] selection:text-black">
       {/* Navigation Header */}
       <Navbar
-        score={sessionScore}
-        completedMissionsCount={completedMissionIds.length}
-        currentDifficulty={currentPage === 'game' || currentPage === 'results' ? selectedDifficulty : null}
+        score={currentPage === 'roleplay' ? roleplayScore : sessionScore}
+        completedMissionsCount={
+          currentPage === 'roleplay' ? roleplayRoundsCompleted : completedMissionIds.length
+        }
+        currentDifficulty={
+          currentPage === 'roleplay'
+            ? 'roleplay'
+            : currentPage === 'game' || currentPage === 'results'
+            ? selectedDifficulty
+            : null
+        }
         onOpenHowItWorks={() => setIsHowItWorksOpen(true)}
         onOpenLeaderboard={() => setIsLeaderboardOpen(true)}
         onGoHome={handleReturnHome}
@@ -137,6 +156,7 @@ export const App: React.FC = () => {
         {currentPage === 'home' && (
           <HomeScreen
             onStartChallenge={() => setCurrentPage('difficulty')}
+            onStartRoleplay={handleStartRoleplay}
             onOpenHowItWorks={() => setIsHowItWorksOpen(true)}
             onOpenLeaderboard={() => setIsLeaderboardOpen(true)}
             sessionScore={sessionScore}
@@ -165,6 +185,17 @@ export const App: React.FC = () => {
             onBackToDifficulty={() => setCurrentPage('difficulty')}
             onFinishGame={handleFinishGame}
             engine={engine}
+          />
+        )}
+
+        {currentPage === 'roleplay' && (
+          <RoleplayGameScreen
+            isDemoMode={isDemoMode}
+            onBackHome={handleReturnHome}
+            onScoreUpdate={(xp, rounds) => {
+              setRoleplayScore(xp);
+              setRoleplayRoundsCompleted(rounds);
+            }}
           />
         )}
 

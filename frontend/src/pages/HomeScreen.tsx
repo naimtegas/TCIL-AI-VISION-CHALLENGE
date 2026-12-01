@@ -1,10 +1,11 @@
 import React from 'react';
 import { ScannerVisual } from '../components/ScannerVisual';
-import { Play, HelpCircle, Trophy, CheckCircle2, Award, ArrowRight } from 'lucide-react';
+import { Play, HelpCircle, Trophy, CheckCircle2, Award, ArrowRight, Smile } from 'lucide-react';
 import type { Difficulty } from '../types';
 
 interface HomeScreenProps {
   onStartChallenge: () => void;
+  onStartRoleplay: () => void;
   onOpenHowItWorks: () => void;
   onOpenLeaderboard: () => void;
   sessionScore: number;
@@ -14,6 +15,7 @@ interface HomeScreenProps {
 
 export const HomeScreen: React.FC<HomeScreenProps> = ({
   onStartChallenge,
+  onStartRoleplay,
   onOpenHowItWorks,
   onOpenLeaderboard,
   sessionScore,
@@ -44,31 +46,40 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
             how computer vision interprets colors, shapes, and features!
           </p>
 
-          {/* 3 Primary Action Buttons - TEGAS Institutional Style */}
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 mb-8 font-mono">
+          {/* Primary Action Buttons - TEGAS Institutional Style */}
+          <div className="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-3 mb-8 font-mono">
             <button
               type="button"
-              onClick={onStartChallenge}
+              onClick={onStartRoleplay}
               className="px-6 py-4 bg-[#E31B23] hover:bg-[#c9151c] text-white font-black text-sm tracking-wider uppercase border-2 border-[#0A0A0A] shadow-[4px_4px_0px_#0A0A0A] flex items-center justify-center gap-2 cursor-pointer transition-none active:translate-x-0.5 active:translate-y-0.5 active:shadow-[2px_2px_0px_#0A0A0A]"
             >
-              <Play className="w-4 h-4 fill-current text-white" />
-              <span>START CHALLENGE</span>
+              <Smile className="w-4 h-4 text-[#FFD100]" />
+              <span>FACE & GESTURE ROLEPLAY</span>
               <ArrowRight className="w-4 h-4 text-white" />
             </button>
 
             <button
               type="button"
+              onClick={onStartChallenge}
+              className="px-5 py-4 bg-[#00A8B5] hover:bg-[#00929e] text-white font-black text-sm tracking-wider uppercase border-2 border-[#0A0A0A] shadow-[4px_4px_0px_#0A0A0A] flex items-center justify-center gap-2 cursor-pointer transition-none active:translate-x-0.5 active:translate-y-0.5"
+            >
+              <Play className="w-4 h-4 fill-current text-white" />
+              <span>OBJECT SCAVENGER</span>
+            </button>
+
+            <button
+              type="button"
               onClick={onOpenHowItWorks}
-              className="px-5 py-4 bg-[#FFD100] hover:bg-[#e6bd00] border-2 border-[#0A0A0A] shadow-[4px_4px_0px_#0A0A0A] text-[#0A0A0A] font-black text-sm tracking-wider uppercase flex items-center justify-center gap-2 cursor-pointer transition-none active:translate-x-0.5 active:translate-y-0.5"
+              className="px-4 py-4 bg-[#FFD100] hover:bg-[#e6bd00] border-2 border-[#0A0A0A] shadow-[4px_4px_0px_#0A0A0A] text-[#0A0A0A] font-black text-sm tracking-wider uppercase flex items-center justify-center gap-2 cursor-pointer transition-none active:translate-x-0.5 active:translate-y-0.5"
             >
               <HelpCircle className="w-4 h-4 text-[#0A0A0A]" />
-              <span>HOW IT WORKS</span>
+              <span>GUIDE</span>
             </button>
 
             <button
               type="button"
               onClick={onOpenLeaderboard}
-              className="px-5 py-4 bg-white hover:bg-slate-100 border-2 border-[#0A0A0A] shadow-[4px_4px_0px_#0A0A0A] text-[#0A0A0A] font-black text-sm tracking-wider uppercase flex items-center justify-center gap-2 cursor-pointer transition-none active:translate-x-0.5 active:translate-y-0.5"
+              className="px-4 py-4 bg-white hover:bg-slate-100 border-2 border-[#0A0A0A] shadow-[4px_4px_0px_#0A0A0A] text-[#0A0A0A] font-black text-sm tracking-wider uppercase flex items-center justify-center gap-2 cursor-pointer transition-none active:translate-x-0.5 active:translate-y-0.5"
             >
               <Trophy className="w-4 h-4 text-[#FFD100] fill-[#FFD100]" />
               <span>LEADERBOARD</span>
